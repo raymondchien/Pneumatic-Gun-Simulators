@@ -219,13 +219,24 @@
       (sub ? `<div class="k">${sub}</div>` : "") + `</div>`;
   }
 
+  // Projectile travel at the moment of peak velocity = barrel length that maximises muzzle velocity
+  function barrelAtMax(pos, vel) {
+    let iMax = 0;
+    for (let i = 1; i < vel.length; i++) if (vel[i] > vel[iMax]) iMax = i;
+    const x = pos[iMax];
+    const sub = iMax === vel.length - 1
+      ? "still accelerating at end time: increase End time"
+      : fmt(x / 0.0254, 2) + " in";
+    return stat("Barrel length at max fps", fmt(x * 1e3, 1), "mm", sub);
+  }
+
   function renderSummary(r) {
     let html;
     if (lastResult.model === "spring") {
       html = [
         stat("Max dart velocity", fmt(max(r.dVel) * FPS_PER_MPS, 1), "fps", fmt(max(r.dVel), 2) + " m/s"),
         stat("Final dart velocity", fmt(last(r.dVel) * FPS_PER_MPS, 1), "fps", fmt(last(r.dVel), 2) + " m/s"),
-        stat("Final dart position", fmt(last(r.dPos) * 1e3, 1), "mm"),
+        barrelAtMax(r.dPos, r.dVel),
         stat("Max plunger velocity", fmt(absMax(r.pVel) * FPS_PER_MPS, 1), "fps"),
         stat("Final plunger position", fmt(last(r.pPos) * 1e3, 1), "mm"),
         stat("Peak pressure", fmt(max(r.press) * 1e-5, 3), "bar"),
@@ -236,7 +247,7 @@
       html = [
         stat("Max velocity", fmt(max(r.vel) * FPS_PER_MPS, 1), "fps", fmt(max(r.vel), 2) + " m/s"),
         stat("Final velocity", fmt(last(r.vel) * FPS_PER_MPS, 1), "fps", fmt(last(r.vel), 2) + " m/s"),
-        stat("Max position", fmt(max(r.pos) * 1e3, 1), "mm"),
+        barrelAtMax(r.pos, r.vel),
         stat("Start pressure", fmt(r.press[0] * 1e-5, 3), "bar", "after expansion"),
         stat("Min pressure", fmt(min(r.press) * 1e-5, 3), "bar"),
         stat("Final volume", fmt(last(r.vol) * 1e6, 2), "mL"),
