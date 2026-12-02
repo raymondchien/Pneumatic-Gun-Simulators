@@ -235,7 +235,6 @@
     if (lastResult.model === "spring") {
       html = [
         stat("Max dart velocity", fmt(max(r.dVel) * FPS_PER_MPS, 1), "fps", fmt(max(r.dVel), 2) + " m/s"),
-        stat("Final dart velocity", fmt(last(r.dVel) * FPS_PER_MPS, 1), "fps", fmt(last(r.dVel), 2) + " m/s"),
         barrelAtMax(r.dPos, r.dVel),
         stat("Max plunger velocity", fmt(absMax(r.pVel) * FPS_PER_MPS, 1), "fps"),
         stat("Final plunger position", fmt(last(r.pPos) * 1e3, 1), "mm"),
@@ -246,7 +245,6 @@
     } else {
       html = [
         stat("Max velocity", fmt(max(r.vel) * FPS_PER_MPS, 1), "fps", fmt(max(r.vel), 2) + " m/s"),
-        stat("Final velocity", fmt(last(r.vel) * FPS_PER_MPS, 1), "fps", fmt(last(r.vel), 2) + " m/s"),
         barrelAtMax(r.pos, r.vel),
         stat("Start pressure", fmt(r.press[0] * 1e-5, 3), "bar", "after expansion"),
         stat("Min pressure", fmt(min(r.press) * 1e-5, 3), "bar"),
