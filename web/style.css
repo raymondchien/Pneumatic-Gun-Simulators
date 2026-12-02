@@ -64,6 +64,7 @@ a { color: var(--accent); }
 .panel {
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
   padding: 14px; align-self: start; position: sticky; top: 12px;
+  max-height: calc(100vh - 24px); overflow-y: auto; overscroll-behavior: contain;
 }
 .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .panel-head h2 { font-size: 15px; margin: 0; }
@@ -76,8 +77,14 @@ legend { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; col
 .row { display: grid; grid-template-columns: 1fr 104px; align-items: center; gap: 8px; padding: 3px 0; }
 .row label { font-size: 13px; }
 .row label .unit { color: var(--muted); }
-.row input { width: 100%; text-align: right; font-variant-numeric: tabular-nums; }
-.row input:invalid { border-color: var(--err); }
+.row { row-gap: 2px; padding: 4px 0 2px; }
+.row input[type="number"] { width: 100%; text-align: right; font-variant-numeric: tabular-nums; }
+.row input[type="number"]:invalid { border-color: var(--err); }
+.row input[type="range"] {
+  grid-column: 1 / -1; width: 100%; margin: 0; height: 18px;
+  accent-color: var(--accent); cursor: pointer;
+}
+.row.unused input[type="range"] { accent-color: var(--muted); }
 .row.unused label { color: var(--muted); }
 
 .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }

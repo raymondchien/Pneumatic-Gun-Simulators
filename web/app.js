@@ -14,28 +14,28 @@
       note: "Adiabatic air column between plunger and dart; no seal leakage or friction yet (the friction inputs are carried over from the Python GUI but are not used by the model).",
       groups: [
         ["Spring & plunger", [
-          ["k", "Spring constant", "N/m", 1, 1],
-          ["xso", "Spring precompression", "mm", 1e3, 0.1],
-          ["L_0", "Plunger draw length", "mm", 1e3, 0.1],
-          ["D_p", "Plunger diameter", "mm", 1e3, 0.01],
-          ["mass_p", "Plunger mass", "g", 1e3, 0.1],
+          ["k", "Spring constant", "N/m", 1, 1, [100, 3000]],
+          ["xso", "Spring precompression", "mm", 1e3, 0.1, [0, 60]],
+          ["L_0", "Plunger draw length", "mm", 1e3, 0.1, [20, 200]],
+          ["D_p", "Plunger diameter", "mm", 1e3, 0.01, [15, 60]],
+          ["mass_p", "Plunger mass", "g", 1e3, 0.1, [10, 200]],
         ]],
         ["Dart & barrel", [
-          ["D_b", "Barrel diameter", "mm", 1e3, 0.01],
-          ["mass_d", "Dart mass", "g", 1e3, 0.01],
+          ["D_b", "Barrel diameter", "mm", 1e3, 0.01, [5, 20]],
+          ["mass_d", "Dart mass", "g", 1e3, 0.01, [0.3, 5]],
         ]],
         ["Air", [
-          ["p_0", "Initial pressure", "bar", 1e-5, 0.001],
-          ["p_2", "Ambient pressure", "bar", 1e-5, 0.001],
-          ["gamma", "Adiabatic index", "", 1, 0.01],
+          ["p_0", "Initial pressure", "bar", 1e-5, 0.001, [0.5, 2]],
+          ["p_2", "Ambient pressure", "bar", 1e-5, 0.001, [0.5, 2]],
+          ["gamma", "Adiabatic index", "", 1, 0.01, [1, 1.67]],
         ]],
         ["Friction (not used yet)", [
-          ["fric1", "Static friction", "N", 1, 0.01, true],
-          ["fric2", "Dynamic friction", "N", 1, 0.01, true],
+          ["fric1", "Static friction", "N", 1, 0.01, [0, 2], true],
+          ["fric2", "Dynamic friction", "N", 1, 0.01, [0, 1], true],
         ]],
         ["Simulation", [
-          ["end_time", "End time", "ms", 1e3, 0.1],
-          ["n_points", "Number of points", "", 1, 1],
+          ["end_time", "End time", "ms", 1e3, 0.1, [5, 100]],
+          ["n_points", "Number of points", "", 1, 1, [100, 5000]],
         ]],
       ],
     },
@@ -46,24 +46,24 @@
       note: "Adiabatic expansion of the reservoir (v₀ at p₀) into the expansion chamber and bore behind the projectile, so the starting pressure is p₀·(v₀/(v₀+v_exp))^γ. Static friction applies until the switch position, then dynamic friction.",
       groups: [
         ["Air", [
-          ["p_0", "Reservoir pressure", "bar", 1e-5, 0.01],
-          ["p_2", "Ambient pressure", "bar", 1e-5, 0.001],
-          ["v_0", "Reservoir volume", "mL", 1e6, 0.1],
-          ["v_expand", "Expansion volume", "mL", 1e6, 0.1],
-          ["gamma", "Adiabatic index", "", 1, 0.01],
+          ["p_0", "Reservoir pressure", "bar", 1e-5, 0.01, [1, 15]],
+          ["p_2", "Ambient pressure", "bar", 1e-5, 0.001, [0, 2]],
+          ["v_0", "Reservoir volume", "mL", 1e6, 0.1, [1, 100]],
+          ["v_expand", "Expansion volume", "mL", 1e6, 0.1, [0, 100]],
+          ["gamma", "Adiabatic index", "", 1, 0.01, [1, 1.67]],
         ]],
         ["Projectile & bore", [
-          ["D", "Bore diameter", "mm", 1e3, 0.01],
-          ["mass", "Projectile mass", "g", 1e3, 0.01],
+          ["D", "Bore diameter", "mm", 1e3, 0.01, [5, 30]],
+          ["mass", "Projectile mass", "g", 1e3, 0.01, [0.2, 10]],
         ]],
         ["Friction", [
-          ["fric1", "Static friction", "N", 1, 0.01],
-          ["fric2", "Dynamic friction", "N", 1, 0.01],
-          ["fric_x", "Friction switch at", "mm", 1e3, 0.1],
+          ["fric1", "Static friction", "N", 1, 0.01, [0, 20]],
+          ["fric2", "Dynamic friction", "N", 1, 0.01, [0, 5]],
+          ["fric_x", "Friction switch at", "mm", 1e3, 0.1, [0, 200]],
         ]],
         ["Simulation", [
-          ["end_time", "End time", "ms", 1e3, 0.1],
-          ["n_points", "Number of points", "", 1, 1],
+          ["end_time", "End time", "ms", 1e3, 0.1, [1, 100]],
+          ["n_points", "Number of points", "", 1, 1, [100, 5000]],
         ]],
       ],
     },
@@ -99,18 +99,24 @@
     for (const [legend, rows] of spec.groups) {
       const fs = document.createElement("fieldset");
       fs.innerHTML = `<legend>${legend}</legend>`;
-      for (const [key, label, unit, f, step, unused] of rows) {
+      for (const [key, label, unit, f, step, [lo, hi], unused] of rows) {
         const row = document.createElement("div");
         row.className = "row" + (unused ? " unused" : "");
         const id = `in-${key}`;
         row.innerHTML =
           `<label for="${id}">${label}${unit ? ` <span class="unit">(${unit})</span>` : ""}</label>` +
-          `<input type="number" id="${id}" data-key="${key}" data-f="${f}" step="any" inputmode="decimal" required>`;
-        const input = row.querySelector("input");
+          `<input type="number" id="${id}" data-key="${key}" data-f="${f}" step="any" inputmode="decimal" required>` +
+          `<input type="range" min="${lo}" max="${hi}" step="${step}" aria-label="${label} slider">`;
+        const [input, slider] = row.querySelectorAll("input");
+        const dp = decimals(step);
         input.value = toDisplay(params[model][key], f);
-        input.title = `step ≈ ${step}`;
-        input.addEventListener("input", onInput);
+        syncSlider(input);
+        input.addEventListener("input", () => { syncSlider(input); onInput(); });
         input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); run(); } });
+        slider.addEventListener("input", () => {
+          input.value = +(+slider.value).toFixed(dp);
+          scheduleRun();
+        });
         fs.appendChild(row);
       }
       form.appendChild(fs);
@@ -122,10 +128,30 @@
     $("model-note").textContent = spec.note;
   }
 
+  const decimals = (step) => Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
+
+  // Keep a number box's slider in step with it; widen the slider if a typed value is out of range
+  function syncSlider(input) {
+    const slider = input.nextElementSibling;
+    const v = parseFloat(input.value);
+    if (!slider || !Number.isFinite(v)) return;
+    if (v < +slider.min) slider.min = v;
+    if (v > +slider.max) slider.max = v;
+    slider.value = v;
+  }
+
+  // While a slider is dragged, run at most once per animation frame
+  let rafPending = false;
+  function scheduleRun() {
+    if (rafPending) return;
+    rafPending = true;
+    requestAnimationFrame(() => { rafPending = false; run(); });
+  }
+
   function readForm() {
     const p = { ...params[model] };
     const bad = [];
-    for (const input of $("params").querySelectorAll("input")) {
+    for (const input of $("params").querySelectorAll('input[type="number"]')) {
       const key = input.dataset.key;
       const v = parseFloat(input.value);
       // unchanged field -> keep the exact SI value; otherwise strip unit-conversion float noise
@@ -135,15 +161,16 @@
       const ok = Number.isFinite(si) && (!POSITIVE.has(key) || si > 0) &&
         (key !== "n_points" || (si >= 2 && si <= 100000));
       input.setCustomValidity(ok ? "" : "invalid");
-      if (ok) p[key] = si; else bad.push(input.previousElementSibling.textContent);
+      if (ok) p[key] = si; else bad.push(input.parentElement.querySelector("label").textContent);
     }
     return { p, bad };
   }
 
   function writeForm() {
-    for (const input of $("params").querySelectorAll("input")) {
+    for (const input of $("params").querySelectorAll('input[type="number"]')) {
       input.value = toDisplay(params[model][input.dataset.key], parseFloat(input.dataset.f));
       input.setCustomValidity("");
+      syncSlider(input);
     }
   }
 
