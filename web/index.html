@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pneumatic Gun Simulators</title>
+  <meta name="description" content="Browser versions of the spring-piston and precompressed-air lumped-parameter simulators.">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/plotly.js-basic-dist-min@2.35.2/plotly-basic.min.js" defer></script>
+  <script src="solver.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Pneumatic Gun Simulators</h1>
+      <p class="sub">1-D lumped-parameter models · runs entirely in your browser</p>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-model="spring" aria-selected="true">Spring Piston</button>
+      <button role="tab" data-model="nomad" aria-selected="false">Precompressed Air</button>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <aside class="panel">
+      <div class="panel-head">
+        <h2 id="model-title">Parameters</h2>
+        <select id="preset" aria-label="Preset"></select>
+      </div>
+      <form id="params" autocomplete="off"></form>
+      <div class="actions">
+        <button type="button" id="reset">Reset</button>
+        <button type="button" id="save">Save</button>
+        <label class="btn" for="load-file">Load<input type="file" id="load-file" accept=".json,application/json" hidden></label>
+        <button type="button" id="share">Copy link</button>
+        <button type="button" id="csv">CSV</button>
+      </div>
+      <p id="status" class="status" role="status">Ready</p>
+      <p id="model-note" class="note"></p>
+    </aside>
+
+    <section class="results">
+      <div id="summary" class="summary"></div>
+      <div id="plots" class="plots"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    Source &amp; Python originals: <a href="https://github.com/raymondchien/Pneumatic-Gun-Simulators">github.com/raymondchien/Pneumatic-Gun-Simulators</a>
+  </footer>
+</body>
+</html>
