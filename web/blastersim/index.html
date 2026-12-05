@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BlasterSim</title>
+  <link rel="stylesheet" href="style.css">
+  <meta name="description" content="Browser front end for BlasterSim, a simulator for spring and pneumatic gas guns.">
+  <script src="vendor/plotly-basic.min.js" defer></script>
+  <script src="backend.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>BlasterSim</h1>
+      <p class="sub"><span id="version">BlasterSim</span> · <span id="engine">starting…</span></p>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-mode="springer" aria-selected="true">Springer</button>
+      <button role="tab" data-mode="pneumatic" aria-selected="false">Pneumatic</button>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <aside class="panel">
+      <div class="panel-head">
+        <select id="example" aria-label="Load example"></select>
+      </div>
+      <div class="actions">
+        <label class="btn" for="load-file" title="Load a BlasterSim .nml input file">Open .nml<input type="file" id="load-file" accept=".nml,.txt,text/plain" hidden></label>
+        <button type="button" id="save-nml" title="Download these inputs as a BlasterSim .nml file">Save .nml</button>
+        <button type="button" id="run" class="primary">Run</button>
+      </div>
+      <label class="toggle"><input type="checkbox" id="auto" checked> Re-run automatically on change</label>
+      <form id="params" autocomplete="off"></form>
+      <p class="note">Units are BlasterSim's (mm, g, kPa, mL). Blank optional fields use BlasterSim's defaults. Hover a label for its description.</p>
+    </aside>
+
+    <section class="results" id="results">
+      <div id="status" class="status" role="status">Loading…</div>
+      <div id="summary" class="summary"></div>
+      <pre id="errors" class="errors" hidden></pre>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Sensitivities</h2>
+          <div class="seg" role="group" aria-label="Sensitivity of">
+            <button type="button" data-sens="v_muzzle" aria-pressed="true">Muzzle velocity</button>
+            <button type="button" data-sens="eta" aria-pressed="false">Efficiency</button>
+          </div>
+        </div>
+        <p class="hint">Change in the output per unit increase of each input, from BlasterSim's automatic differentiation. Green helps, red hurts.</p>
+        <div id="sens" class="sens"></div>
+      </div>
+
+      <div class="card-head plots-head">
+        <h2>Time traces</h2>
+        <div class="seg" role="group" aria-label="Velocity units">
+          <button type="button" data-vunit="mps" aria-pressed="true">m/s</button>
+          <button type="button" data-vunit="fps" aria-pressed="false">fps</button>
+        </div>
+      </div>
+      <div id="plots" class="plots"></div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Plot any column</h2>
+          <div class="pickers">
+            <label>x <select id="cx"></select></label>
+            <label>y <select id="cy"></select></label>
+          </div>
+        </div>
+        <div id="custom" class="plot tall"></div>
+      </div>
+
+      <div class="actions downloads">
+        <button type="button" id="dl-csv">Download CSV</button>
+        <button type="button" id="dl-log">Download log</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    BlasterSim by Ben Trettel · <a href="https://github.com/btrettel/blastersim">github.com/btrettel/blastersim</a> (AGPL-3.0) ·
+    <a href="http://trettel.us/blastersim/docs/">documentation</a>
+  </footer>
+</body>
+</html>

@@ -356,9 +356,41 @@
     history.replaceState(null, "", "#" + q.toString());
   }
 
+  // ------------------------------------------------------- BlasterSim ----
+  // Ben Trettel's BlasterSim (blastersim/, WebAssembly) is embedded as two extra tabs.
+  const BS_MODES = { "bs-springer": "springer", "bs-pneumatic": "pneumatic" };
+  let bsTab = null;
+
+  function setTabs(m) {
+    for (const b of document.querySelectorAll(".tabs button")) b.setAttribute("aria-selected", String(b.dataset.model === m));
+  }
+
+  function showBlasterSim(tab) {
+    bsTab = tab;
+    setTabs(tab);
+    $("bs-view").hidden = false;
+    document.querySelector("main.layout").hidden = true;
+    const frame = $("bs-frame");
+    if (!frame.src) frame.src = "blastersim/?embed&mode=" + BS_MODES[tab];
+    else frame.contentWindow.postMessage({ type: "blastersim-mode", mode: BS_MODES[tab] }, "*");
+    history.replaceState(null, "", "#m=" + tab);
+  }
+
+  window.addEventListener("message", (e) => {
+    const frame = $("bs-frame");
+    if (e.source !== frame.contentWindow || !e.data || e.data.source !== "blastersim") return;
+    if (e.data.type === "height") frame.style.height = Math.max(400, e.data.height) + "px";
+    // BlasterSim switches mode itself when you load an example or .nml file of the other kind.
+    if (e.data.type === "mode" && bsTab) {
+      const tab = "bs-" + e.data.mode;
+      if (tab in BS_MODES && tab !== bsTab) { bsTab = tab; setTabs(tab); history.replaceState(null, "", "#m=" + tab); }
+    }
+  });
+
   function readHash() {
     const q = new URLSearchParams(location.hash.slice(1));
     const m = q.get("m");
+    if (m in BS_MODES) { bsTab = m; return; }
     if (!MODELS[m]) return;
     model = m;
     const obj = {};
@@ -367,8 +399,15 @@
   }
 
   function selectModel(m) {
+    if (m in BS_MODES) { showBlasterSim(m); return; }
+    if (bsTab) {
+      bsTab = null;
+      $("bs-view").hidden = true;
+      document.querySelector("main.layout").hidden = false;
+      history.replaceState(null, "", location.pathname + location.search);
+    }
     model = m;
-    for (const b of document.querySelectorAll(".tabs button")) b.setAttribute("aria-selected", String(b.dataset.model === m));
+    setTabs(m);
     buildForm();
     run();
   }
@@ -422,7 +461,9 @@
     });
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => lastResult && renderPlots(lastResult.r));
 
-    selectModel(model);
+    const startTab = bsTab;  // from the URL, e.g. #m=bs-springer
+    bsTab = null;
+    selectModel(startTab || model);
   }
 
   if (window.Plotly) init();

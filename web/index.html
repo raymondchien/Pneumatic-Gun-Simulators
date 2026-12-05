@@ -19,6 +19,8 @@
     <nav class="tabs" role="tablist">
       <button role="tab" data-model="spring" aria-selected="true">Spring Piston</button>
       <button role="tab" data-model="nomad" aria-selected="false">Precompressed Air</button>
+      <button role="tab" data-model="bs-springer" aria-selected="false" title="Ben Trettel's BlasterSim (Fortran, compiled to WebAssembly)">BlasterSim Springer</button>
+      <button role="tab" data-model="bs-pneumatic" aria-selected="false" title="Ben Trettel's BlasterSim (Fortran, compiled to WebAssembly)">BlasterSim Pneumatic</button>
     </nav>
   </header>
 
@@ -45,6 +47,14 @@
       <div id="plots" class="plots"></div>
     </section>
   </main>
+
+  <section id="bs-view" class="bs-view" hidden>
+    <p class="note bs-credit">
+      <a href="https://github.com/btrettel/blastersim">BlasterSim</a> by Ben Trettel (AGPL-3.0): the original Fortran code,
+      compiled to WebAssembly with LFortran, running in your browser. Inputs in mm, g, kPa, mL.
+    </p>
+    <iframe id="bs-frame" title="BlasterSim"></iframe>
+  </section>
 
   <footer class="foot">
     Source &amp; Python originals: <a href="https://github.com/raymondchien/Pneumatic-Gun-Simulators">github.com/raymondchien/Pneumatic-Gun-Simulators</a>
